@@ -210,4 +210,10 @@ The four images have the same size and the masks are white on the person. `--sav
 
 ## Acknowledgements
 
-The avatar code builds on [PERSONA](https://github.com/mks0601/PERSONA_RELEASE). The pipeline uses [Sapiens](https://github.com/facebookresearch/sapiens), [Segment Anything](https://github.com/facebookresearch/segment-anything), [Intrinsic](https://github.com/compphoto/Intrinsic), [SUPIR](https://github.com/Fanghua-Yu/SUPIR), [LivePortrait](https://github.com/KlingTeam/LivePortrait), [HyPlaneHead](https://github.com/aigc3d/HyPlaneHead), [RealDenseFace](https://github.com/LinzhouLi/RealDenseFace), [SMFLIX](https://github.com/XRLab-KU/SMFLIX), [3DDFA_V2](https://github.com/cleardusk/3DDFA_V2), [RobustVideoMatting](https://github.com/PeterL1n/RobustVideoMatting), [ComfyUI](https://github.com/comfyanonymous/ComfyUI) with SCAIL-2, [mip-splatting](https://github.com/autonomousvision/mip-splatting) and [PyTorch3D](https://github.com/facebookresearch/pytorch3d). Each keeps its own license.
+본 프로젝트는 건국대학교 컴퓨터공학부 졸업프로젝트 결과물입니다. (2026, 졸업프로젝트 1·2)
+- 팀원: 오윤성
+
+This project is the outcome of the Graduation Project I & II (2026),
+Department of Computer Science and Engineering, Konkuk University.
+- Team members: Gildong Hong, Cheolsu Kim, Younghee Lee
+
