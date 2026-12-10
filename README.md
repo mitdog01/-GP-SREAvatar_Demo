@@ -215,5 +215,5 @@ The four images have the same size and the masks are white on the person. `--sav
 
 This project is the outcome of the Graduation Project I & II (2026),
 Department of Computer Science and Engineering, Konkuk University.
-- Team members: Gildong Hong, Cheolsu Kim, Younghee Lee
+- Team members: Yunseong Oh
 
