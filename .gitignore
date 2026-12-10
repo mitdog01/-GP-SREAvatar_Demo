@@ -1,0 +1,65 @@
+# --- everything install.py downloads or builds ---
+/third_modules/*
+!/third_modules/torchgeometry_bug_fixed/
+human_model_files/
+/wheels_win/
+
+# --- data and outputs ---
+/avatars/
+/preprocess/data/subjects/
+/preprocess/output/
+/avatar/data/subjects/
+/avatar/output/
+/pose_track/data/
+/logs/
+/subjects_gpu*.txt
+# driving motions (motion_3, motion_7, head_motion, face_motion_0): shipped as a release asset, not in git
+/preprocess/tools/prepare_training_video_generation/*/
+
+# --- weights, models and media: blocked everywhere, allowed only where listed below ---
+*.pth
+*.pth.tar
+*.pt
+*.pt2
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.pkl
+*.npz
+*.npy
+*.ply
+*.obj
+*.fbx
+*.mtl
+*.zip
+*.tar
+*.tar.gz
+*.whl
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+
+!/assets/**
+!/demo/**
+!**/smflix_lib/**
+
+# --- local ---
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.claude/
+tmp/
+
+# --- links made by install.py (junctions on Windows, symlinks on Linux) ---
+/preprocess/tools/sapiens
+/preprocess/tools/segment-anything
+/preprocess/tools/Intrinsic
+/preprocess/tools/SUPIR
+/preprocess/tools/LivePortrait
+/preprocess/tools/RobustVideoMatting
+/preprocess/tools/SMFLIX

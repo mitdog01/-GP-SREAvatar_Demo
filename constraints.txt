@@ -1,0 +1,32 @@
+# pip constraints for requirements.txt:
+#
+#     pip install --no-build-isolation -c constraints.txt -r requirements.txt
+#
+# Nothing here is installed on its own -- a constraints file only caps versions pip is
+# already about to resolve. It exists because requirements.txt's packages declare their
+# runtime deps *unpinned*: insightface 0.7.3 asks for bare `numpy`, `onnx`, `tqdm` and
+# `requests`; chrislib and altered_midas for `numpy>=1.23.5`; mmcv for bare `numpy`.
+# pip resolves each to the newest release on PyPI and upgrades straight over the pins in
+# environment.yml, which pip has no way of knowing about.
+#
+# Unconstrained on Python 3.10 that lands numpy 2.2.6 (the newest numpy that still builds
+# for 3.10) and breaks the env in four places:
+#
+#   pandas 2.2.0    ValueError: numpy.dtype size changed, may indicate binary
+#   insightface     incompatibility -- Cython extensions compiled against numpy 1.x headers
+#   numba 0.61.0    ImportError: Numba needs NumPy 2.1 or less. Got NumPy 2.2
+#   wandb 0.12.21   AttributeError: `np.float_` was removed in the NumPy 2.0 release
+#
+# The numpy bump also drags onnx to 1.22, whose protobuf>=4.25.1 then collides with wandb's
+# protobuf<4.0dev. Keep this file in sync with environment.yml.
+
+numpy==1.26.4              # environment.yml pins numpy<2
+protobuf==3.20.3           # environment.yml; wandb 0.12.21 needs protobuf<4.0dev
+requests==2.32.3           # environment.yml conda pin
+typing-extensions==4.14.1  # environment.yml
+tqdm==4.70.1               # the env the results were made with. chrislib needs tqdm>=4.66.1; openxlab 0.1.3 (pulled in
+                           # by opendatalab, not used) asks for tqdm~=4.65.0, so pip prints a conflict warning for it
+
+# onnx arrives as an insightface dep. 1.18+ requires protobuf>=4.25.1, which cannot coexist
+# with the protobuf pin above; 1.16/1.17 need only protobuf>=3.20.2.
+onnx==1.16.0

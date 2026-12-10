@@ -1,0 +1,3 @@
+chrislib @ git+https://github.com/CCareaga/chrislib.git@9a4c63f5fc5e7bbe62288f2777c527b706eb04d0
+git+https://github.com/mattloper/chumpy@9b045ff5d6588a24a0bab52c83f032e2ba433e17
+altered_midas @ git+https://github.com/CCareaga/MiDaS@fb51e3af860d9430e9aaeb1d30edd3b6e2ac0538

@@ -1,0 +1,13 @@
+setup.py
+smflix/__init__.py
+smflix/body_models.py
+smflix/joint_names.py
+smflix/lbs.py
+smflix/utils.py
+smflix/vertex_ids.py
+smflix/vertex_joint_selector.py
+smflix.egg-info/PKG-INFO
+smflix.egg-info/SOURCES.txt
+smflix.egg-info/dependency_links.txt
+smflix.egg-info/requires.txt
+smflix.egg-info/top_level.txt
