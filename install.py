@@ -272,10 +272,60 @@ def unzip_members(zip_path, wanted):
                 continue
             dst = Path(dst)
             dst.parent.mkdir(parents=True, exist_ok=True)
-            with z.open(match[0]) as src, open(dst, 'wb') as out:
-                shutil.copyfileobj(src, out)
+            if z.getinfo(match[0]).flag_bits & 0x1:
+                if not unzip_encrypted(zip_path, match[0], dst):
+                    missing.append(key)
+                    continue
+            else:
+                with z.open(match[0]) as src, open(dst, 'wb') as out:
+                    shutil.copyfileobj(src, out)
             print('  unzipped ' + str(dst))
     return missing
+
+
+ZIP_PASSWORDS = { # zip file name inside: (environment variable with its password, where the password is given)
+    'smflixnet.pt': ('SMFLIX_PASSWORD', 'the SMFLIX project page https://xrlabku.webflow.io/papers/smflix'), # not public: requested there
+}
+
+
+def unzip_encrypted(zip_path, member, dst):
+    """Extract a password-protected member (ZipCrypto) with unzip or bsdtar; Python's own decryption runs at about 1 MB/s."""
+    var, source = ZIP_PASSWORDS.get(Path(member).name, ('ZIP_PASSWORD', 'its authors'))
+    pwd = os.environ.get(var)
+    if not pwd:
+        print('  WARNING: %s in %s is password-protected. Get the password by following the instructions on %s.\n'
+              '  Set it and run this step again:  %s %s=...\n'
+              '  or unzip the file yourself to %s' % (member, zip_path.name, source, 'set' if WIN else 'export', var, dst))
+        return False
+    tmp = dst.parent / ('_unzip_' + dst.name)
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    tools = []
+    if shutil.which('unzip'):
+        tools.append([shutil.which('unzip'), '-o', '-q', '-P', pwd, str(zip_path), member, '-d', str(tmp)])
+    for tar in ([str(Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32' / 'tar.exe')] if WIN else []) + [shutil.which('bsdtar')]:
+        if tar and Path(tar).is_file(): # libarchive's tar reads zip files and their passwords; GNU tar does not
+            tools.append([tar, '-x', '-f', str(zip_path), '--passphrase', pwd, '-C', str(tmp), member])
+    try:
+        for cmd in tools:
+            print('  extracting %s with %s' % (member, Path(cmd[0]).name))
+            if subprocess.run(cmd).returncode == 0 and (tmp / member).is_file():
+                (tmp / member).replace(dst)
+                return True
+        if tools:
+            print('  WARNING: could not extract %s. Check %s (a wrong password?).' % (member, var))
+            return False
+        print('  extracting %s with Python (no unzip or bsdtar here): about an hour for a few GB' % member)
+        try:
+            with zipfile.ZipFile(zip_path) as z, z.open(member, pwd=pwd.encode()) as src, open(dst, 'wb') as out:
+                shutil.copyfileobj(src, out)
+            return True
+        except RuntimeError as e: # a wrong password
+            dst.unlink(missing_ok=True)
+            print('  WARNING: %s: %s. Check %s.' % (member, e, var))
+            return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def clone(url, dst, commit, recursive=False):

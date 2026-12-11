@@ -60,6 +60,15 @@ export HF_TOKEN=hf_...       # Linux
 
 The token is only read from the environment, so it has to be set again in a new terminal. Instead, `huggingface-cli login` (available once the env exists) saves it for good, and the installer reads it from there. Without a token, the weights step stops at the Sapiens pose model and says what to do.
 
+The SMFLIXNet checkpoint comes in a password-protected zip, and its password is not in this repository. Get it by following the instructions on the [SMFLIX project page](https://xrlabku.webflow.io/papers/smflix), then set it the same way, next to the token:
+
+```
+set SMFLIX_PASSWORD=...      # Windows (cmd)
+export SMFLIX_PASSWORD=...   # Linux
+```
+
+Without it, the weights step keeps the zip, skips `smflixnet.pt` and says so; set the password and run `python install.py --steps weights` again.
+
 ### Steps
 
 The installer runs in steps, and every step can be run again: what is already there is kept.
