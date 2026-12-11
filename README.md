@@ -18,7 +18,7 @@ This repository holds the full pipeline of the paper: from one image of a person
 | Viewer | Plays a trained avatar with a motion, interactively | `avatar/main/viewer.py` |
 | Metrics | FA, FG and UFG image metrics of the paper | `eval/eval.py` |
 
-To only look at the trained example avatars, install with `--viewer_only` and go to [Viewer](#viewer).
+To only look at the trained example avatars, see [Viewer only](#viewer-only): a small install, no Hugging Face account.
 
 ## Install
 
@@ -26,19 +26,41 @@ Windows and Linux, with an NVIDIA GPU. Install these first:
 
 - [conda](https://www.anaconda.com/download) and [git](https://git-scm.com/downloads)
 - Windows: [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the "Desktop development with C++" workload, and [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive)
-- Linux: a C++ compiler
+- Linux: a C++ compiler. For `--viewer_only` also [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive): the full install brings its own in the conda env, the viewer-only env does not
 
-Then run the installer from the repository folder. It creates the conda env `sreavatar` and does everything inside it.
+Then choose one of two installs. Run the installer from the repository folder: it creates the conda env `sreavatar` and does everything inside it.
+
+| Install | Command | Installs | Disk | Hugging Face token |
+|---|---|---|---|---|
+| [Viewer only](#viewer-only) | `install.bat --viewer_only` / `./install.sh --viewer_only` | The viewer and the example avatars | small | not needed |
+| [Full pipeline](#full-pipeline) | `install.bat` / `./install.sh` | Everything, to make avatars from your own images | about 100 GB of weights and models | needed |
+
+### Viewer only
+
+To look at the trained example avatars. No Hugging Face account is needed.
 
 ```
-install.bat                  # Windows
-./install.sh                 # Linux
+install.bat --viewer_only        # Windows
+./install.sh --viewer_only       # Linux
 ```
 
-| Command | Installs | Disk |
-|---|---|---|
-| `install.bat` / `./install.sh` | The whole pipeline | about 100 GB of weights and models |
-| `install.bat --viewer_only` / `./install.sh --viewer_only` | The viewer and the example avatars | small |
+Then go to [Viewer](#viewer).
+
+### Full pipeline
+
+The Sapiens pose model is gated on [Hugging Face](https://huggingface.co). With an account, accept its terms at [noahcao/sapiens-pose-coco](https://huggingface.co/noahcao/sapiens-pose-coco) (access is granted at once) and create a token with read access at [settings/tokens](https://huggingface.co/settings/tokens). Give it to the installer in the same terminal:
+
+```
+set HF_TOKEN=hf_...          # Windows (cmd)
+install.bat
+
+export HF_TOKEN=hf_...       # Linux
+./install.sh
+```
+
+The token is only read from the environment, so it has to be set again in a new terminal. Instead, `huggingface-cli login` (available once the env exists) saves it for good, and the installer reads it from there. Without a token, the weights step stops at the Sapiens pose model and says what to do.
+
+### Steps
 
 The installer runs in steps, and every step can be run again: what is already there is kept.
 

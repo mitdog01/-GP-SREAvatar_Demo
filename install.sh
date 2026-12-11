@@ -21,7 +21,9 @@ if ! conda env list | awk '{print $1}' | grep -qx "$ENV_NAME"; then
         conda env create -n "$ENV_NAME" -f environment.yml
     fi
 fi
+set +u # the env's activate.d scripts (binutils, gcc) read unset variables such as ADDR2LINE
 conda activate "$ENV_NAME"
+set -u
 echo "using conda env: $CONDA_DEFAULT_ENV"
 
 python install.py "$@"

@@ -59,7 +59,7 @@ MODULES = {
     'HyPlaneHead/tddfa': ('https://github.com/cleardusk/3DDFA_V2.git', '1b6c67601abffc1e9f248b291708aef0e43b55ae'),
 }
 MIP_SPLATTING = ('https://github.com/autonomousvision/mip-splatting.git', 'dda02ab5ecf45d6edb8c540d9bb65c7e451345a9')
-PYTORCH3D = ('https://github.com/facebookresearch/pytorch3d.git', 'v0.7.8')
+PYTORCH3D = ('https://github.com/facebookresearch/pytorch3d.git', '75ebeeaea0908c5527e7b1e305fbc7681382db47') # tag V0.7.8 (capital V)
 MMCV = ('https://github.com/open-mmlab/mmcv.git', 'v2.1.0')
 COMFYUI = ('https://github.com/comfyanonymous/ComfyUI.git', '2255709aa0be2deade91c7c80cda49d31b73906f') # 2026-09-23: WanSCAILToVideo, SCAIL2ColoredMask and SAM3_* are built in
 TORCH_INDEX = 'https://download.pytorch.org/whl/cu128'
@@ -79,7 +79,7 @@ WEIGHTS = [
     ('RobustVideoMatting/model/rvm_resnet50.pth', 'https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_resnet50.pth', 107905875),
     ('SMFLIX/pretrained_models/yolov8x.pt', 'https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8x.pt', 136890692),
     ('HyPlaneHead/weights/hyplanehead-ckpt.pkl', 'https://virutalbuy-public.oss-cn-hangzhou.aliyuncs.com/share/aigc3d/data/for_lingteng/checkpoints/nips2025/hyplanehead/hyplanehead-ckpt.pkl', 563077850),
-    ('HyPlaneHead/weights/vgg16.pt', 'https://api.ngc.nvidia.com/v2/models/nvidia/research/stylegan3/versions/1/files/metrics/vgg16.pt', 553469545),
+    ('HyPlaneHead/weights/vgg16.pt', 'https://nvlabs-fi-cdn.nvidia.com/stylegan2-ada-pytorch/pretrained/metrics/vgg16.pt', 553469545),
     # SUPIR: what test.py --no_llava reads (CKPT_PTH.py, options/SUPIR_v0.yaml). SUPIR-v0F itself comes from Google Drive below
     (SUPIR_W + 'sd_xl_base_1.0_0.9vae.safetensors', HF + 'stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0_0.9vae.safetensors', 6938078334),
     (SUPIR_W + 'CLIP-ViT-bigG-14-laion2B-39B-b160k/open_clip_pytorch_model.bin', HF + 'laion/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/main/open_clip_pytorch_model.bin', 10158638769),
@@ -172,6 +172,15 @@ def importable(module, python=PY):
     return subprocess.run([str(python), '-c', 'import ' + module], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
+def hf_token():
+    """Hugging Face token for gated repos: $HF_TOKEN, or the one 'huggingface-cli login' saved."""
+    token = os.environ.get('HF_TOKEN')
+    if not token:
+        path = Path(os.environ.get('HF_HOME') or Path.home() / '.cache' / 'huggingface') / 'token'
+        token = path.read_text().strip() if path.is_file() else None
+    return token or None
+
+
 def download(url, dst, size=None):
     """Download url to dst, resuming a partial file. size: expected bytes, used to tell a complete file from a broken one."""
     dst = Path(dst)
@@ -184,6 +193,8 @@ def download(url, dst, size=None):
     for attempt in range(5):
         start = part.stat().st_size if part.is_file() else 0
         req = urllib.request.Request(url, headers={'User-Agent': 'sreavatar-install'})
+        if url.startswith(HF) and hf_token(): # unredirected: the file itself comes from a signed CDN url
+            req.add_unredirected_header('Authorization', 'Bearer ' + hf_token())
         if start:
             req.add_header('Range', 'bytes=%d-' % start)
         try:
@@ -211,6 +222,14 @@ def download(url, dst, size=None):
                     break
                 part.unlink()
                 continue
+            if e.code in (401, 403) and url.startswith(HF): # a gated repo
+                repo = '/'.join(url[len(HF):].split('/')[:2])
+                sys.exit('  ERROR: HTTP %d for %s\n'
+                         '  %s is gated on Hugging Face. Log in at https://huggingface.co, accept its terms at\n'
+                         '      %s%s\n'
+                         '  then give the installer a token (https://huggingface.co/settings/tokens, read access):\n'
+                         '      huggingface-cli login      or      %s HF_TOKEN=hf_...\n'
+                         '  and run the weights step again.' % (e.code, dst.name, repo, HF, repo, 'set' if WIN else 'export'))
             if attempt == 4 or (400 <= e.code < 500 and e.code != 429): # e.g. 404: retrying does not help
                 raise
             print('\n       HTTP %d, retrying' % e.code)
