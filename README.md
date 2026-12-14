@@ -82,7 +82,7 @@ python install.py --steps weights    # run chosen steps again
 
 | Step | What it does |
 |---|---|
-| `env` | Python packages |
+| `env` | Python packages, and FFmpeg for LivePortrait (from the conda env; on Windows installed into it when `ffmpeg` is not on PATH) |
 | `cuda_ext` | Builds pytorch3d, diff-gaussian-rasterization and mmcv (CUDA ops) for this PC |
 | `modules` | Clones the third-party repositories at pinned commits into `third_modules/`, then copies `third_modules_patch/` on top |
 | `weights` | Checkpoints of the third-party modules (about 65 GB) |

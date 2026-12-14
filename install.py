@@ -63,6 +63,7 @@ PYTORCH3D = ('https://github.com/facebookresearch/pytorch3d.git', '75ebeeaea0908
 MMCV = ('https://github.com/open-mmlab/mmcv.git', 'v2.1.0')
 COMFYUI = ('https://github.com/comfyanonymous/ComfyUI.git', '2255709aa0be2deade91c7c80cda49d31b73906f') # 2026-09-23: WanSCAILToVideo, SCAIL2ColoredMask and SAM3_* are built in
 TORCH_INDEX = 'https://download.pytorch.org/whl/cu128'
+FFMPEG_CONDA = 'ffmpeg=6.1.1' # Windows: into the env, when there is no ffmpeg on PATH (Linux: environment.yml). the version of the Linux env
 
 # (path under third_modules/, url, size in bytes or None)
 SAPIENS_CKPT = 'sapiens/lite/scripts/demo/torchscript/checkpoints/'
@@ -447,6 +448,31 @@ def step_env(args):
     dst = Path(spec.origin).parent / 'core' / 'conversions.py'
     shutil.copyfile(TM / 'torchgeometry_bug_fixed' / 'core' / 'conversions.py', dst) # torchgeometry 0.1.2 fails on torch >= 1.2 (1 - bool mask)
     print('  patched ' + str(dst))
+    ensure_ffmpeg()
+
+
+def ffmpeg_works():
+    """LivePortrait runs the ffmpeg and ffprobe programs. Both have to be on PATH and start."""
+    for name in ('ffmpeg', 'ffprobe'):
+        exe = shutil.which(name)
+        if not exe or subprocess.run([exe, '-version'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            return False
+    return True
+
+
+def ensure_ffmpeg():
+    if ffmpeg_works():
+        print('  have ffmpeg, ffprobe')
+        return
+    if not WIN: # environment.yml brings them; they fail to start when the env's libarchive is not the one tesseract was built for
+        print('  WARNING: ffmpeg/ffprobe of this env do not start. Install the libarchive environment.yml names:\n'
+              '      conda install --override-channels -c defaults -c conda-forge "libarchive=3.6.2=hfab0078_4"')
+        return
+    conda = os.environ.get('CONDA_EXE')
+    if not conda: # not run inside a conda env
+        print('  WARNING: ffmpeg and ffprobe are not on PATH. Install FFmpeg (https://ffmpeg.org/download.html) and add its bin folder to PATH.')
+        return
+    run([conda, 'install', '-y', '-p', os.environ.get('CONDA_PREFIX') or sys.prefix, '--override-channels', '-c', 'conda-forge', FFMPEG_CONDA])
 
 
 def step_cuda_ext(args):
@@ -671,6 +697,8 @@ def step_check(args):
         packages += ['mmcv', 'mmdet', 'segment_anything', 'intrinsic', 'flame_solver', 'torchgeometry', 'chumpy', 'ultralytics', 'lightning']
     for name in packages:
         report(importable(name), 'python package ' + name)
+    if not args.viewer_only:
+        report(ffmpeg_works(), 'ffmpeg and ffprobe on PATH (LivePortrait)')
     for rel, src, viewer in HUMAN_MODELS:
         if viewer or not args.viewer_only:
             report((HM / rel).is_file(), 'third_modules/human_model_files/%s%s' % (rel, '' if (HM / rel).is_file() else '   <- ' + src))

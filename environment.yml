@@ -77,7 +77,7 @@ dependencies:
 
   - libabseil=20240116.2=cxx17_h6a678d5_0
 
-  - libarchive=3.6.2=h039dbb9_1
+  - libarchive=3.6.2=hfab0078_4  # the main-channel build (libarchive.so.19) that tesseract, and so ffmpeg, are linked against
   - libblas=3.9.0=1_h86c2bf4_netlib
   - libcblas=3.9.0=8_h3b12eaf_netlib
   - libclang=14.0.6=default_h7634d5b_1

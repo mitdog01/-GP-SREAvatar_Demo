@@ -52,10 +52,17 @@ def main():
             print('[skip] avatar link: ' + avatar_link)
         else:
             print('[run ] avatar link: ' + avatar_link + ' -> ' + pre_path)
+            os.makedirs(osp.dirname(avatar_link), exist_ok=True) # avatar/data/subjects is not in the repository
+            if osp.islink(avatar_link):
+                os.remove(avatar_link) # a dangling link, whose target moved
             if os.name == 'nt':
                 subprocess.call('mklink /J "' + avatar_link + '" "' + pre_path + '"', shell=True)
             else:
                 os.symlink(osp.realpath(pre_path), avatar_link)
+            if not osp.isdir(avatar_link):
+                print('[fail] avatar link: ' + avatar_link)
+                summary['failed'].append(subject_id)
+                continue
 
         # [3]
         if osp.isfile(snapshot):
