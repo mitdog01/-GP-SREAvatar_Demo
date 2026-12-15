@@ -420,6 +420,8 @@ def build_env():
 def step_env(args):
     if args.viewer_only:
         pip('-r', ROOT / 'requirements_viewer.txt')
+        chumpy = [l for l in (ROOT / 'requirements.txt').read_text(encoding='utf-8').splitlines() if 'chumpy' in l]
+        pip('--no-build-isolation', *chumpy) # after numpy: its setup.py imports it
         return
     if WIN:
         # environment_win.yml lists the packages as a conda env file. its three ./wheels_win wheels are what cuda_ext builds
@@ -692,9 +694,9 @@ def step_check(args):
         nonlocal bad
         bad += not ok
         print('  %-7s %s' % ('ok' if ok else 'MISSING', what))
-    packages = ['torch', 'pytorch3d', 'diff_gaussian_rasterization', 'dearpygui']
+    packages = ['torch', 'pytorch3d', 'diff_gaussian_rasterization', 'dearpygui', 'scipy', 'kornia', 'lpips', 'chumpy']
     if not args.viewer_only:
-        packages += ['mmcv', 'mmdet', 'segment_anything', 'intrinsic', 'flame_solver', 'torchgeometry', 'chumpy', 'ultralytics', 'lightning']
+        packages += ['mmcv', 'mmdet', 'segment_anything', 'intrinsic', 'flame_solver', 'torchgeometry', 'ultralytics', 'lightning']
     for name in packages:
         report(importable(name), 'python package ' + name)
     if not args.viewer_only:
