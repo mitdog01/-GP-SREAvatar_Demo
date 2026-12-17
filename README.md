@@ -227,15 +227,22 @@ The four images have the same size and the masks are white on the person. `--sav
 ## Citation
 
 ```
-@article{heo2026sreavatar,
-  title   = {SRE-Avatar: High-Fidelity Expressive 3D Gaussian Avatars from a Single Image},
-  author  = {Heo, Seokhyeon and Oh, Yunseong and Cha, Youngwoon},
-  journal = {Applied Sciences},
-  volume  = {16},
-  number  = {23},
-  pages   = {12073},
-  year    = {2026},
-  doi     = {10.3390/app162312073}
+@article {cha2026sreavatar,
+  title={SRE-Avatar: High-Fidelity Expressive 3D Gaussian Avatars from a Single Image},
+  author={Heo, Seokhyeon and Oh, Yunseong and Cha, Youngwoon},
+  journal={Applied Sciences},
+  volume={16},
+  number={23},
+  articleno={12073},
+  numpages = {29},
+  year={2026},
+  issue_date = {December 2026},
+  month = {dec},
+  publisher={MDPI},
+  address = {Seoul, Korea},
+  keywords = {3D Gaussian Splatting; expressive human avatar; 3D Human Avatar Reconstruction; 3D Face Reconstruction; super-resolution; digital human},
+  doi = {https://doi.org/10.3390/app162312073},
+  url = {https://www.mdpi.com/2076-3417/16/23/12073}
 }
 ```
 
