@@ -117,7 +117,7 @@ COMFY_MODELS = {
 
 # human models. SMFLIX is ours; the rest is under the licenses of SMPL-X, FLAME and MANO and has to be downloaded by the user
 SMFLIX_ZIP_ID = '1vaLSxP-FaMEUZdPkt1ZHOcNX1m_msM5Y'
-HUMAN_MODELS_ZIP_ID = '1SlgWzd73HcS7jtzQW67Z2KxWSGwMdTLC' # our human_model_files.zip: the HUMAN_MODELS files below and RDF_FLAME, as paths under third_modules/
+HUMAN_MODELS_ZIP_ID = '12M3lazwgS_ycK5yd4Bv2CziAY_sh9WYP' # our human_model_files.zip: the HUMAN_MODELS files below and RDF_FLAME, as paths under third_modules/
 SMPLX_URL, FLAME_URL, MANO_URL = 'https://smpl-x.is.tue.mpg.de', 'https://flame.is.tue.mpg.de', 'https://mano.is.tue.mpg.de'
 HUMAN_MODELS = [ # (path under third_modules/human_model_files/, where it comes from, needed by the viewer)
     ('smflix/SMFLIX_NEUTRAL.npz', 'SMFLIX (downloaded by this script)', True),
@@ -136,7 +136,7 @@ RDF_FLAME = ('RealDenseFace/weights/flame/flame2023.pkl', FLAME_URL + ' (FLAME 2
 
 # release assets of this repository
 AVATARS_ZIP_ID = '1VwkLUbPD6J_gllrm0Q47uESqLMozQgfK'
-MOTIONS_ZIP_ID = '1IipAwF3VN49on6oQnRBwRgAdBioxCzCp' # motions.zip: motion_3, motion_7, head_motion, face_motion_0
+MOTIONS_ZIP_ID = '1dmW11ODxgH-Y_GUNwSNKqwI0ztPNshIC' # motions.zip: motion_3, motion_7, head_motion, face_motion_0
 MOTIONS = ['motion_3', 'motion_7', 'head_motion', 'face_motion_0']
 
 # link -> target under third_modules/. the drivers of preprocess/tools enter the modules through these
