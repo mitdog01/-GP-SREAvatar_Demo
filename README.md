@@ -18,7 +18,7 @@ This repository holds the full pipeline of the paper: from one image of a person
 | Viewer | Plays a trained avatar with a motion, interactively | `avatar/main/viewer.py` |
 | Metrics | FA, FG and UFG image metrics of the paper | `eval/eval.py` |
 
-To only look at the trained example avatars, see [Viewer only](#viewer-only): a small install, no Hugging Face account.
+To only look at the trained example avatars, see [Viewer only](#viewer-only): a small install, with no account or password to get first.
 
 ## Install
 
@@ -30,14 +30,14 @@ Windows and Linux, with an NVIDIA GPU. Install these first:
 
 Then choose one of two installs. Run the installer from the repository folder: it creates the conda env `sreavatar` and does everything inside it.
 
-| Install | Command | Installs | Disk | Hugging Face token |
+| Install | Command | Installs | Disk | Needs first |
 |---|---|---|---|---|
-| [Viewer only](#viewer-only) | `install.bat --viewer_only` / `./install.sh --viewer_only` | The viewer and the example avatars | small | not needed |
-| [Full pipeline](#full-pipeline) | `install.bat` / `./install.sh` | Everything, to make avatars from your own images | about 100 GB of weights and models | needed |
+| [Viewer only](#viewer-only) | `install.bat --viewer_only` / `./install.sh --viewer_only` | The viewer and the example avatars | small | nothing |
+| [Full pipeline](#full-pipeline) | `install.bat` / `./install.sh` | Everything, to make avatars from your own images | about 100 GB of weights and models | a [Hugging Face token](#hugging-face-token) and the [SMFLIXNet password](#smflixnet-password) |
 
 ### Viewer only
 
-To look at the trained example avatars. No Hugging Face account is needed.
+To look at the trained example avatars. No Hugging Face account and no SMFLIXNet password are needed.
 
 ```
 install.bat --viewer_only        # Windows
@@ -48,26 +48,34 @@ Then go to [Viewer](#viewer).
 
 ### Full pipeline
 
-The Sapiens pose model is gated on [Hugging Face](https://huggingface.co). With an account, accept its terms at [noahcao/sapiens-pose-coco](https://huggingface.co/noahcao/sapiens-pose-coco) (access is granted at once) and create a token with read access at [settings/tokens](https://huggingface.co/settings/tokens). Give it to the installer in the same terminal:
+Two of the downloads are not open to everyone. Get the two things below first, then set both in the terminal and run the installer:
 
 ```
-set HF_TOKEN=hf_...          # Windows (cmd)
+set HF_TOKEN=hf_...              # Windows (cmd)
+set SMFLIX_PASSWORD=...
 install.bat
 
-export HF_TOKEN=hf_...       # Linux
+export HF_TOKEN=hf_...           # Linux
+export SMFLIX_PASSWORD=...
 ./install.sh
 ```
 
-The token is only read from the environment, so it has to be set again in a new terminal. Instead, `huggingface-cli login` (available once the env exists) saves it for good, and the installer reads it from there. Without a token, the weights step stops at the Sapiens pose model and says what to do.
+Both are only read from the environment, so they have to be set again in a new terminal.
 
-The SMFLIXNet checkpoint comes in a password-protected zip, and its password is not in this repository. Get it by following the instructions on the [SMFLIX project page](https://xrlabku.webflow.io/papers/smflix), then set it the same way, next to the token:
+#### Hugging Face token
 
-```
-set SMFLIX_PASSWORD=...      # Windows (cmd)
-export SMFLIX_PASSWORD=...   # Linux
-```
+The Sapiens pose model is gated on [Hugging Face](https://huggingface.co). With an account, accept its terms at [noahcao/sapiens-pose-coco](https://huggingface.co/noahcao/sapiens-pose-coco) (access is granted at once) and create a token with read access at [settings/tokens](https://huggingface.co/settings/tokens). That token is `HF_TOKEN`.
 
-Without it, the weights step keeps the zip, skips `smflixnet.pt` and says so; set the password and run `python install.py --steps weights` again.
+Instead of setting `HF_TOKEN` each time, `huggingface-cli login` (available once the env exists) saves the token for good, and the installer reads it from there. Without a token, the weights step stops at the Sapiens pose model and says what to do.
+
+#### SMFLIXNet password
+
+Preprocessing uses the SMFLIXNet checkpoint (`smflixnet.pt`) of [SMFLIX](https://github.com/XRLab-KU/SMFLIX). It is distributed as a password-protected zip, and the password is not in this repository. To get it:
+
+1. Open the [SMFLIX project page](https://xrlabku.webflow.io/papers/smflix) and fill in its [data request form](https://docs.google.com/forms/d/e/1FAIpQLSds_IIsLQ1-ORhYdzu3EPJWA6nBTSKblAz0P3-tSvx-s0uiUA/viewform).
+2. The request is reviewed, and the password is then sent to you by email. Set it as `SMFLIX_PASSWORD`, as above.
+
+The installer downloads the zip itself and only needs the password to open it. Without the password, the weights step keeps the zip, skips `smflixnet.pt` and says so. Set the password and run `python install.py --steps weights` again: what is already there is kept.
 
 ### Steps
 
