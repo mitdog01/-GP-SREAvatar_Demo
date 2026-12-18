@@ -18,7 +18,7 @@ This repository holds the full pipeline of the paper: from one image of a person
 | Viewer | Plays a trained avatar with a motion, interactively | `avatar/main/viewer.py` |
 | Metrics | FA, FG and UFG image metrics of the paper | `eval/eval.py` |
 
-To only look at the trained example avatars, see [Viewer only](#viewer-only): a small install, with no account or password to get first.
+To only look at the trained example avatars, see [Viewer only](#viewer-only): a small install.
 
 ## Install
 
@@ -28,54 +28,60 @@ Windows and Linux, with an NVIDIA GPU. Install these first:
 - Windows: [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the "Desktop development with C++" workload, and [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive)
 - Linux: a C++ compiler. For `--viewer_only` also [CUDA Toolkit 12.8](https://developer.nvidia.com/cuda-12-8-0-download-archive): the full install brings its own in the conda env, the viewer-only env does not
 
-Then choose one of two installs. Run the installer from the repository folder: it creates the conda env `sreavatar` and does everything inside it.
+Then choose one of two installs. Run the installer from the repository folder: it creates the conda env `sreavatar` and does everything inside it, except for the [SMFLIX files](#smflix-files), which you download yourself.
 
 | Install | Command | Installs | Disk | Needs first |
 |---|---|---|---|---|
-| [Viewer only](#viewer-only) | `install.bat --viewer_only` / `./install.sh --viewer_only` | The viewer and the example avatars | small | nothing |
-| [Full pipeline](#full-pipeline) | `install.bat` / `./install.sh` | Everything, to make avatars from your own images | about 100 GB of weights and models | a [Hugging Face token](#hugging-face-token) and the [SMFLIXNet password](#smflixnet-password) |
+| [Viewer only](#viewer-only) | `install.bat --viewer_only` / `./install.sh --viewer_only` | The viewer and the example avatars | small | the [SMFLIX files](#smflix-files) (the model file only) |
+| [Full pipeline](#full-pipeline) | `install.bat` / `./install.sh` | Everything, to make avatars from your own images | about 100 GB of weights and models | a [Hugging Face token](#hugging-face-token) and the [SMFLIX files](#smflix-files) |
 
 ### Viewer only
 
-To look at the trained example avatars. No Hugging Face account and no SMFLIXNet password are needed.
+To look at the trained example avatars. No Hugging Face account is needed.
 
 ```
 install.bat --viewer_only        # Windows
 ./install.sh --viewer_only       # Linux
 ```
 
-Then go to [Viewer](#viewer).
+Then place `SMFLIX_NEUTRAL.npz` as described in [SMFLIX files](#smflix-files), and go to [Viewer](#viewer).
 
 ### Full pipeline
 
-Two of the downloads are not open to everyone. Get the two things below first, then set both in the terminal and run the installer:
+The Sapiens pose model is gated on [Hugging Face](https://huggingface.co), so the installer needs a token. Get it as described [below](#hugging-face-token), set it in the terminal and run the installer:
 
 ```
 set HF_TOKEN=hf_...              # Windows (cmd)
-set SMFLIX_PASSWORD=...
 install.bat
 
 export HF_TOKEN=hf_...           # Linux
-export SMFLIX_PASSWORD=...
 ./install.sh
 ```
 
-Both are only read from the environment, so they have to be set again in a new terminal.
+Then place the two [SMFLIX files](#smflix-files). Preprocessing does not run without them.
 
 #### Hugging Face token
 
-The Sapiens pose model is gated on [Hugging Face](https://huggingface.co). With an account, accept its terms at [noahcao/sapiens-pose-coco](https://huggingface.co/noahcao/sapiens-pose-coco) (access is granted at once) and create a token with read access at [settings/tokens](https://huggingface.co/settings/tokens). That token is `HF_TOKEN`.
+With an account, accept the terms of the model at [noahcao/sapiens-pose-coco](https://huggingface.co/noahcao/sapiens-pose-coco) (access is granted at once) and create a token with read access at [settings/tokens](https://huggingface.co/settings/tokens). That token is `HF_TOKEN`.
 
-Instead of setting `HF_TOKEN` each time, `huggingface-cli login` (available once the env exists) saves the token for good, and the installer reads it from there. Without a token, the weights step stops at the Sapiens pose model and says what to do.
+The token is only read from the environment, so it has to be set again in a new terminal. Instead, `huggingface-cli login` (available once the env exists) saves it for good, and the installer reads it from there. Without a token, the weights step stops at the Sapiens pose model and says what to do.
 
-#### SMFLIXNet password
+### SMFLIX files
 
-Preprocessing uses the SMFLIXNet checkpoint (`smflixnet.pt`) of [SMFLIX](https://github.com/XRLab-KU/SMFLIX). It is distributed as a password-protected zip, and the password is not in this repository. To get it:
+The installer does not download the files of [SMFLIX](https://github.com/XRLab-KU/SMFLIX). They are distributed as two password-protected zips, and the password is given on request. You download and unzip them yourself:
 
-1. Open the [SMFLIX project page](https://xrlabku.webflow.io/papers/smflix) and fill in its [data request form](https://docs.google.com/forms/d/e/1FAIpQLSds_IIsLQ1-ORhYdzu3EPJWA6nBTSKblAz0P3-tSvx-s0uiUA/viewform).
-2. The request is reviewed, and the password is then sent to you by email. Set it as `SMFLIX_PASSWORD`, as above.
+1. Open the [SMFLIX project page](https://xrlabku.webflow.io/papers/smflix) and fill in its [data request form](https://docs.google.com/forms/d/e/1FAIpQLSds_IIsLQ1-ORhYdzu3EPJWA6nBTSKblAz0P3-tSvx-s0uiUA/viewform). The request is reviewed, and the password is then sent to you by email.
+2. Download the two zips from the links in the [Installation section of the SMFLIX repository](https://github.com/XRLab-KU/SMFLIX#installation), and unzip them with the password.
+3. Place the files below. The folders exist once the installer has run, so run the installer first.
 
-The installer downloads the zip itself and only needs the password to open it. Without the password, the weights step keeps the zip, skips `smflixnet.pt` and says so. Set the password and run `python install.py --steps weights` again: what is already there is kept.
+| File | From | Place it at | Needed by |
+|---|---|---|---|
+| `SMFLIX_NEUTRAL.npz` | the SMFLIX zip | `third_modules/human_model_files/smflix/SMFLIX_NEUTRAL.npz` | viewer only and full pipeline |
+| `smflixnet.pt` | the SMFLIXNet zip | `third_modules/SMFLIX/pretrained_models/smflixnet.pt` | full pipeline |
+
+The other files of the SMFLIX zip (`smflix_texture.png`, `smflix_uv.npz`) are not used here.
+
+4. Check that they are found: `python install.py --steps check` (with `--viewer_only` after a viewer-only install). Until they are placed, the installer and the check report them as missing.
 
 ### Steps
 
@@ -93,9 +99,9 @@ python install.py --steps weights    # run chosen steps again
 | `env` | Python packages, and FFmpeg for LivePortrait (from the conda env; on Windows installed into it when `ffmpeg` is not on PATH) |
 | `cuda_ext` | Builds pytorch3d, diff-gaussian-rasterization and mmcv (CUDA ops) for this PC |
 | `modules` | Clones the third-party repositories at pinned commits into `third_modules/`, then copies `third_modules_patch/` on top |
-| `weights` | Checkpoints of the third-party modules (about 65 GB) |
+| `weights` | Checkpoints of the third-party modules (about 65 GB), except `smflixnet.pt` (see [SMFLIX files](#smflix-files)) |
 | `comfyui` | ComfyUI with its own Python and the SCAIL-2 models (about 28 GB) |
-| `human_models` | The SMFLIX model, and the SMPL-X / FLAME / MANO files (see below) |
+| `human_models` | The SMPL-X / FLAME / MANO files (see below) |
 | `motions` | The driving motions of the synthetic-data generation |
 | `avatars` | The trained example avatars (with `--viewer_only`, or `--steps avatars`) |
 | `links` | Links from the code folders into `third_modules/` |
@@ -114,7 +120,7 @@ The code reads files of [SMPL-X](https://smpl-x.is.tue.mpg.de), [FLAME](https://
 
 ```
 third_modules/human_model_files/
-├── smflix/SMFLIX_NEUTRAL.npz               # downloaded by the installer
+├── smflix/SMFLIX_NEUTRAL.npz               # placed by hand: see SMFLIX files
 ├── smplx/SMPL-X__FLAME_vertex_ids.npy
 ├── smplx/MANO_SMPLX_vertex_ids.pkl
 ├── smplx/smplx_flip_correspondences.npz

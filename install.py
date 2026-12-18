@@ -13,7 +13,7 @@ Steps (every step can be rerun: what is already there is kept)
     modules       third-party repos cloned at pinned commits into third_modules/, then third_modules_patch/ copied on top
     weights       checkpoints of the third-party modules (about 65 GB)
     comfyui       ComfyUI with its own python and the SCAIL-2 models (about 28 GB)
-    human_models  SMFLIX model, and a check of the SMPL-X / FLAME / MANO files (their licenses do not let us ship them)
+    human_models  the SMPL-X / FLAME / MANO files, and a check of them and of the SMFLIX model (placed by hand, see README)
     motions       driving motions of the synthetic-data generation
     avatars       trained example avatars for the viewer (--viewer_only, or --steps avatars)
     links         links from the code folders into third_modules/
@@ -98,7 +98,6 @@ WEIGHTS = [
 # Google Drive: (file id, zip?, {name inside the zip or '': path under third_modules/})
 DRIVE_WEIGHTS = [
     ('1aTLhTLUKK8nkNAotB7kZgfKc8SGA_TL2', False, {'': SUPIR_W + 'SUPIR-v0F.ckpt'}), # https://github.com/Fanghua-Yu/SUPIR
-    ('1hIXuJKandA10GOQSXNTanGKXTCpcTxXA', True, {'smflixnet.pt': 'SMFLIX/pretrained_models/smflixnet.pt'}), # https://github.com/XRLab-KU/SMFLIX
     ('1eLlN_BCFMn0jSo0lNwBFqtI6igTh7Nc3', True, {'vits.pth': 'RealDenseFace/weights/realdenseface/vits.pth', # https://github.com/LinzhouLi/RealDenseFace
                                                   'vitb.pth': 'RealDenseFace/weights/realdenseface/vitb.pth',
                                                   'face_box.pth': 'RealDenseFace/weights/facebox/face_box.pth',
@@ -115,12 +114,16 @@ COMFY_MODELS = {
     'text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors': ('Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders', 6735906897),
 }
 
-# human models. SMFLIX is ours; the rest is under the licenses of SMPL-X, FLAME and MANO and has to be downloaded by the user
-SMFLIX_ZIP_ID = '1vaLSxP-FaMEUZdPkt1ZHOcNX1m_msM5Y'
+# SMFLIX files: not downloaded here. Their two zips are password-protected, and the password is given on request
+# (the form on the project page), so the user downloads and unzips them by hand
+SMFLIX_SRC = 'https://github.com/XRLab-KU/SMFLIX#installation (password: the request form on https://xrlabku.webflow.io/papers/smflix)'
+SMFLIXNET = 'SMFLIX/pretrained_models/smflixnet.pt' # under third_modules/. from the SMFLIXNet zip
+
+# human models. SMFLIX_NEUTRAL.npz is from the SMFLIX zip; the rest is under the licenses of SMPL-X, FLAME and MANO
 HUMAN_MODELS_ZIP_ID = '12M3lazwgS_ycK5yd4Bv2CziAY_sh9WYP' # our human_model_files.zip: the HUMAN_MODELS files below and RDF_FLAME, as paths under third_modules/
 SMPLX_URL, FLAME_URL, MANO_URL = 'https://smpl-x.is.tue.mpg.de', 'https://flame.is.tue.mpg.de', 'https://mano.is.tue.mpg.de'
 HUMAN_MODELS = [ # (path under third_modules/human_model_files/, where it comes from, needed by the viewer)
-    ('smflix/SMFLIX_NEUTRAL.npz', 'SMFLIX (downloaded by this script)', True),
+    ('smflix/SMFLIX_NEUTRAL.npz', 'the SMFLIX zip of ' + SMFLIX_SRC, True),
     ('smplx/SMPL-X__FLAME_vertex_ids.npy', SMPLX_URL, True),
     ('smplx/MANO_SMPLX_vertex_ids.pkl', SMPLX_URL, True),
     ('smplx/smplx_flip_correspondences.npz', SMPLX_URL, False),
@@ -273,60 +276,10 @@ def unzip_members(zip_path, wanted):
                 continue
             dst = Path(dst)
             dst.parent.mkdir(parents=True, exist_ok=True)
-            if z.getinfo(match[0]).flag_bits & 0x1:
-                if not unzip_encrypted(zip_path, match[0], dst):
-                    missing.append(key)
-                    continue
-            else:
-                with z.open(match[0]) as src, open(dst, 'wb') as out:
-                    shutil.copyfileobj(src, out)
+            with z.open(match[0]) as src, open(dst, 'wb') as out:
+                shutil.copyfileobj(src, out)
             print('  unzipped ' + str(dst))
     return missing
-
-
-ZIP_PASSWORDS = { # zip file name inside: (environment variable with its password, where the password is given)
-    'smflixnet.pt': ('SMFLIX_PASSWORD', 'the SMFLIX project page https://xrlabku.webflow.io/papers/smflix'), # not public: requested there
-}
-
-
-def unzip_encrypted(zip_path, member, dst):
-    """Extract a password-protected member (ZipCrypto) with unzip or bsdtar; Python's own decryption runs at about 1 MB/s."""
-    var, source = ZIP_PASSWORDS.get(Path(member).name, ('ZIP_PASSWORD', 'its authors'))
-    pwd = os.environ.get(var)
-    if not pwd:
-        print('  WARNING: %s in %s is password-protected. Get the password by following the instructions on %s.\n'
-              '  Set it and run this step again:  %s %s=...\n'
-              '  or unzip the file yourself to %s' % (member, zip_path.name, source, 'set' if WIN else 'export', var, dst))
-        return False
-    tmp = dst.parent / ('_unzip_' + dst.name)
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
-    tools = []
-    if shutil.which('unzip'):
-        tools.append([shutil.which('unzip'), '-o', '-q', '-P', pwd, str(zip_path), member, '-d', str(tmp)])
-    for tar in ([str(Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32' / 'tar.exe')] if WIN else []) + [shutil.which('bsdtar')]:
-        if tar and Path(tar).is_file(): # libarchive's tar reads zip files and their passwords; GNU tar does not
-            tools.append([tar, '-x', '-f', str(zip_path), '--passphrase', pwd, '-C', str(tmp), member])
-    try:
-        for cmd in tools:
-            print('  extracting %s with %s' % (member, Path(cmd[0]).name))
-            if subprocess.run(cmd).returncode == 0 and (tmp / member).is_file():
-                (tmp / member).replace(dst)
-                return True
-        if tools:
-            print('  WARNING: could not extract %s. Check %s (a wrong password?).' % (member, var))
-            return False
-        print('  extracting %s with Python (no unzip or bsdtar here): about an hour for a few GB' % member)
-        try:
-            with zipfile.ZipFile(zip_path) as z, z.open(member, pwd=pwd.encode()) as src, open(dst, 'wb') as out:
-                shutil.copyfileobj(src, out)
-            return True
-        except RuntimeError as e: # a wrong password
-            dst.unlink(missing_ok=True)
-            print('  WARNING: %s: %s. Check %s.' % (member, e, var))
-            return False
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def clone(url, dst, commit, recursive=False):
@@ -546,6 +499,11 @@ def step_weights(args):
                 print('  WARNING: not in the downloaded zip: ' + ', '.join(missing))
             else:
                 z.unlink()
+    if (TM / SMFLIXNET).is_file():
+        print('  have ' + str(Path('third_modules') / SMFLIXNET))
+    else:
+        print('  MISSING %s\n    not downloaded by this script: get the SMFLIXNet zip from\n    %s\n    and unzip smflixnet.pt to that place.'
+              % (TM / SMFLIXNET, SMFLIX_SRC))
 
 
 def comfy_python():
@@ -620,14 +578,6 @@ def missing_human_models(viewer_only):
 
 
 def step_human_models(args):
-    # SMFLIX: ours
-    smflix = HM / 'smflix' / 'SMFLIX_NEUTRAL.npz'
-    if smflix.is_file():
-        print('  have ' + str(smflix))
-    else:
-        z = TM / '_smflix.zip'
-        if gdown(SMFLIX_ZIP_ID, z) and not unzip_members(z, {'SMFLIX_NEUTRAL.npz': smflix}):
-            z.unlink()
     # SMPL-X / FLAME / MANO files: from our human_model_files.zip, unless --no_human_models_zip (then they are placed by hand)
     wanted = {'human_model_files/' + rel: HM / rel for rel, _ in missing_human_models(args.viewer_only) if not rel.startswith('smflix/')}
     if not args.viewer_only and not (TM / RDF_FLAME[0]).is_file():
@@ -642,7 +592,7 @@ def step_human_models(args):
                 z.unlink()
     missing = missing_human_models(args.viewer_only)
     if missing:
-        print('  MISSING human model files. Register at the sites below, download them and place them here:')
+        print('  MISSING human model files. Get them from the places below (see README) and place them here:')
         for rel, src in missing:
             print('    %-55s <- %s' % (HM / rel, src))
     if not args.viewer_only and not (TM / RDF_FLAME[0]).is_file():
@@ -721,6 +671,7 @@ def step_check(args):
         for _, _, members in DRIVE_WEIGHTS:
             for rel in members.values():
                 report((TM / rel).is_file(), 'third_modules/' + rel)
+        report((TM / SMFLIXNET).is_file(), 'third_modules/%s%s' % (SMFLIXNET, '' if (TM / SMFLIXNET).is_file() else '   <- the SMFLIXNet zip of ' + SMFLIX_SRC))
         report((TM / RDF_FLAME[0]).is_file(), 'third_modules/%s%s' % (RDF_FLAME[0], '' if (TM / RDF_FLAME[0]).is_file() else '   <- ' + RDF_FLAME[1]))
         report(comfy_python().is_file(), 'ComfyUI python: ' + str(comfy_python()))
         for rel, (_, size) in COMFY_MODELS.items():
