@@ -17,6 +17,7 @@ This repository holds the full pipeline of the paper: from one image of a person
 | 3. Motion preprocessing | Turns a driving video into per-frame pose parameters | `pose_track/run.py` |
 | Viewer | Plays a trained avatar with a motion, interactively | `avatar/main/viewer.py` |
 | Metrics | FA, FG and UFG image metrics of the paper | `eval/eval.py` |
+| Dataset | ExTalkBody, the benchmark of the paper, on request | [DATASET.md](DATASET.md) |
 
 To only look at the trained example avatars, see [Viewer only](#viewer-only): a small install.
 
@@ -226,6 +227,10 @@ Switch avatars in AVATAR and choose a motion in PLAY, then press Play.
   <img src="assets/viewer_avatar_motion.gif" alt="avatar and motion" width="49%">
 </p>
 
+## Dataset
+
+ExTalkBody v1.0, the benchmark of the paper (16 clips, 14 subjects, 12,832 frames at 1920 × 1080, with SMFLIX parameters, keypoints and masks), is given on request. See [DATASET.md](DATASET.md) for what it holds and how to request it.
+
 ## Evaluation metrics
 
 `eval/` holds the image metrics of the paper: full-area (FA), foreground-normalized (FG) and Union-Foreground (UFG) PSNR, SSIM, LPIPS and GMSM. UFG evaluates over the union of the ground-truth and predicted foreground masks, so it counts both missing and excessive foreground.
@@ -241,7 +246,7 @@ The four images have the same size and the masks are white on the person. `--sav
 ## Citation
 
 ```
-@article {cha2026sreavatar,
+@article {heo2026sreavatar,
   title={SRE-Avatar: High-Fidelity Expressive 3D Gaussian Avatars from a Single Image},
   author={Heo, Seokhyeon and Oh, Yunseong and Cha, Youngwoon},
   journal={Applied Sciences},
